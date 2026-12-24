@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Axiom Robotics — Industrial &amp; Service Robots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef0ea; --panel:#f7f8f3; --ink:#101410; --muted:#5a635a; --line:#c9cec0;
+  --lime:#9dc400; --lime-bright:#c8f542; --dark:#0b100c; --dark2:#121a13; --paper:#f2f5ec;
+  --rail:76px;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0b100c; --panel:#121a13; --ink:#eef3e6; --muted:#9aa79a; --line:#2a352b; --lime:#c8f542; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{overflow-x:clip}body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));overflow-x:hidden}
+::selection{background:var(--lime-bright);color:#0b100c}
+a{color:inherit}
+button{font:inherit;cursor:pointer;min-height:44px}
+.mono{font-family:"IBM Plex Mono",monospace}
+
+/* ---------- SIDE RAIL (layout signature) ---------- */
+.rail{position:fixed;inset:0 auto 0 0;width:var(--rail);background:var(--dark);color:var(--paper);z-index:50;display:flex;flex-direction:column;align-items:center;padding:18px 0;border-right:1px solid #263126}
+.rail .mark{width:42px;height:42px;background:var(--lime-bright);color:#0b100c;display:grid;place-items:center;font-weight:900;font-size:22px;clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,0 100%);text-decoration:none}
+.rail nav{display:flex;flex-direction:column;gap:6px;margin-top:44px}
+.rail nav a{writing-mode:vertical-rl;transform:rotate(180deg);text-decoration:none;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#aebba9;padding:14px 10px;border:1px solid transparent;transition:.25s}
+.rail nav a:hover,.rail nav a:focus-visible{color:var(--lime-bright);border-color:#33422f}
+.rail .clock{margin-top:auto;writing-mode:vertical-rl;transform:rotate(180deg);font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.2em;color:#7d8a7a}
+.rail .dot{width:8px;height:8px;border-radius:50%;background:var(--lime-bright);margin-top:16px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+main{margin-left:var(--rail);overflow-x:clip}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;background:var(--dark);color:var(--paper);overflow:hidden;
+  background-image:linear-gradient(#ffffff10 1px,transparent 1px),linear-gradient(90deg,#ffffff10 1px,transparent 1px);
+  background-size:56px 56px}
+.hero::after{content:"";position:absolute;right:-14%;top:-30%;width:46%;height:170%;background:var(--lime-bright);opacity:.09;transform:rotate(18deg);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;max-width:1400px;margin:0 auto;padding:56px 48px 0;position:relative;z-index:2}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--lime-bright);display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:38px;height:2px;background:var(--lime-bright)}
+h1{margin:18px 0 0;font-size:clamp(56px,8.2vw,124px);line-height:.88;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+h1 .outline{display:block;color:transparent;-webkit-text-stroke:2px var(--paper)}
+h1 .lime{color:var(--lime-bright)}
+.hero p.lede{max-width:520px;font-size:18px;line-height:1.6;color:#c3cdbd;margin:26px 0 0}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin:34px 0 44px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:14px;text-decoration:none;border:2px solid var(--lime-bright);transition:.25s;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.btn.solid{background:var(--lime-bright);color:#0b100c}
+.btn.solid:hover{background:#dcff70;transform:translateY(-2px)}
+.btn.ghost{color:var(--paper);background:transparent}
+.btn.ghost:hover{background:#ffffff14}
+.hero-meta{display:flex;gap:0;border-top:1px solid #2c382c;margin-bottom:0}
+.hero-meta div{padding:16px 22px 20px 0;margin-right:22px}
+.hero-meta b{font-size:26px;display:block}
+.hero-meta>div>span{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8b9887}
+
+/* robot arm stage */
+.stage{position:relative;border:1px solid #33422f;background:radial-gradient(600px 380px at 60% 40%,#1c2a1c,#0d130e 70%);min-height:560px;overflow:hidden;touch-action:pan-y}
+.stage .corner{position:absolute;width:22px;height:22px;border:2px solid var(--lime-bright);z-index:3}
+.c-tl{top:10px;left:10px;border-right:0;border-bottom:0}.c-tr{top:10px;right:10px;border-left:0;border-bottom:0}
+.c-bl{bottom:10px;left:10px;border-right:0;border-top:0}.c-br{bottom:10px;right:10px;border-left:0;border-top:0}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.scan{position:absolute;left:0;right:0;height:70px;background:linear-gradient(180deg,transparent,#c8f54222,transparent);animation:scan 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes scan{0%,100%{top:-80px}50%{top:calc(100% - 10px)}}
+.hud{position:absolute;z-index:4;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;color:#cfe0c2;background:#0b100cd9;border:1px solid #33422f;padding:10px 12px;line-height:1.9}
+.hud b{color:var(--lime-bright);font-weight:600}
+.hud.tl{top:18px;left:18px}.hud.br{bottom:18px;right:18px;text-align:right}
+.stage-hint{position:absolute;bottom:18px;left:18px;z-index:4;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8b9887}
+
+/* diagonal marquee */
+.ticker{background:var(--lime-bright);color:#0b100c;transform:rotate(-1.4deg) scale(1.03);margin:-16px 0 0;position:relative;z-index:5;overflow:hidden;border-block:2px solid #0b100c}
+.ticker-track{display:flex;gap:0;white-space:nowrap;animation:tick 26s linear infinite;width:max-content}
+.ticker span{font-weight:900;text-transform:uppercase;font-size:20px;padding:12px 18px;letter-spacing:.04em}
+.ticker span::after{content:"◆";margin-left:36px;font-size:13px;vertical-align:2px}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ---------- SECTIONS ---------- */
+section{max-width:1400px;margin:0 auto;padding:96px 48px 20px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.sec-head h2{font-size:clamp(36px,4.6vw,62px);line-height:.95;margin:12px 0 0;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+.sec-head h2 em{font-style:normal;color:var(--lime)}
+.sec-head p{max-width:420px;color:var(--muted);line-height:1.65;margin:0}
+.kicker{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--lime)}
+
+/* expanding system panels */
+.panels{display:flex;gap:10px;height:520px}
+.panel{position:relative;flex:1;overflow:hidden;border:1px solid var(--line);cursor:pointer;transition:flex .7s cubic-bezier(.22,1,.36,1);text-align:left;padding:0;background:#000;color:#fff;min-height:44px}
+.panel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;filter:grayscale(.4);transition:.7s}
+.panel::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#060a06e8)}
+.panel.active{flex:3.4}
+.panel.active img{opacity:.95;filter:none;transform:scale(1.04)}
+.panel .p-label{position:absolute;z-index:2;left:20px;bottom:20px;right:20px}
+.panel .p-code{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.26em;color:var(--lime-bright)}
+.panel h3{margin:6px 0 0;font-size:clamp(20px,2.2vw,32px);word-break:normal;overflow-wrap:normal;hyphens:none;font-weight:900;text-transform:uppercase;line-height:1}
+.panel .p-body{max-height:0;opacity:0;overflow:hidden;transition:.55s .1s}
+.panel.active .p-body{max-height:220px;opacity:1}
+.panel .p-body p{color:#d7e0cf;line-height:1.6;font-size:15px;max-width:460px}
+.spec-row{display:flex;gap:22px;flex-wrap:wrap;font-family:"IBM Plex Mono",monospace;font-size:12px;color:#aebba9}
+.spec-row b{color:#fff;display:block;font-size:17px;font-family:Archivo}
+.panel:not(.active) h3{font-size:19px}
+.panel .p-num{position:absolute;z-index:2;top:16px;left:20px;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.2em;color:#fff;background:#0b100cb3;padding:6px 10px;border:1px solid #ffffff33}
+
+/* configurator lab */
+.lab{background:var(--dark);color:var(--paper);margin-top:96px;max-width:none;padding:96px 48px;
+  background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:56px 56px}
+.lab-inner{max-width:1304px;margin:0 auto}
+.lab .sec-head p{color:#9aa79a}
+.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.type-btn{background:#141e15;border:1px solid #2c382c;color:var(--paper);padding:18px;text-align:left;transition:.25s}
+.type-btn b{display:block;font-size:17px;text-transform:uppercase}
+.type-btn span{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;color:#8b9887;text-transform:uppercase}
+.type-btn:hover{border-color:var(--lime-bright)}
+.type-btn.sel{background:var(--lime-bright);color:#0b100c;border-color:var(--lime-bright)}
+.type-btn.sel span{color:#3d4d12}
+.slider-row{margin-top:30px}
+.slider-row label{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#aebba9;margin-bottom:12px}
+.slider-row label output{color:var(--lime-bright);font-size:15px}
+input[type=range]{width:100%;appearance:none;height:6px;background:#2c382c;outline:none}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;background:var(--lime-bright);border:3px solid #0b100c;cursor:pointer;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;background:var(--lime-bright);border:3px solid #0b100c;border-radius:0;cursor:pointer}
+.readout{border:1px solid #33422f;background:#0d130ecc;padding:30px;position:relative}
+.readout::before{content:"LIVE ESTIMATE";position:absolute;top:-11px;left:22px;background:var(--dark);padding:0 10px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.3em;color:var(--lime-bright)}
+.big-num{font-size:clamp(44px,5vw,72px);font-weight:900;line-height:1;color:var(--lime-bright)}
+.readout .sub{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#8b9887;margin-top:8px}
+.gauge{margin-top:26px}
+.gauge label{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#aebba9;margin-bottom:8px}
+.gauge .bar{height:10px;background:#22301f;overflow:hidden}
+.gauge .fill{height:100%;background:repeating-linear-gradient(90deg,var(--lime-bright) 0 12px,#8fbf1e 12px 24px);transition:width .5s cubic-bezier(.22,1,.36,1)}
+.readout-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px;border-top:1px solid #2c382c;padding-top:24px}
+.readout-grid b{font-size:24px;display:block}
+.readout-grid span{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#8b9887}
+
+/* zigzag process */
+.steps{position:relative;margin-top:10px}
+.step{display:grid;grid-template-columns:120px 1fr 1fr;gap:28px;padding:34px 0;border-top:1px solid var(--line);align-items:start;transition:.3s}
+.step:hover{background:var(--panel);padding-left:16px}
+.step .no{font-size:54px;font-weight:900;color:transparent;-webkit-text-stroke:1.5px var(--lime);line-height:1}
+.step h3{margin:4px 0 0;font-size:24px;text-transform:uppercase;font-weight:800}
+.step p{margin:4px 0 0;color:var(--muted);line-height:1.65}
+.step .tag{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--lime)}
+
+/* stats strip */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);margin-top:70px;background:var(--panel)}
+.stats div{padding:34px 28px;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{font-size:clamp(34px,3.6vw,52px);font-weight:900;display:block}
+.stats b i{font-style:normal;color:var(--lime)}
+.stats>div>span{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+
+/* quote builder */
+.quote-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;padding-bottom:96px}
+.field{margin-bottom:20px}
+.field label{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.field input,.field select,.field textarea{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:15px 16px;font:inherit;font-size:16px;border-radius:0}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--lime);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.spec-sheet{background:var(--dark);color:var(--paper);padding:32px;font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:2;white-space:pre-wrap;word-break:break-word;min-height:280px;border:1px solid #33422f}
+.spec-sheet .hl{color:var(--lime-bright)}
+.quote-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.btn.dark{border-color:var(--ink);color:var(--ink);background:transparent}
+.btn.dark:hover{background:var(--ink);color:var(--bg)}
+.btn.lime{background:var(--lime);border-color:var(--lime);color:#0b100c}
+.toast{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;color:var(--lime);min-height:20px;margin-top:14px;text-transform:uppercase}
+
+footer{background:var(--dark);color:#8b9887;padding:56px 48px calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.foot{max-width:1304px;margin:0 auto;display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+.foot .brand{font-size:34px;font-weight:900;color:var(--paper);text-transform:uppercase;line-height:1}
+.foot .brand i{font-style:normal;color:var(--lime-bright)}
+.foot p{max-width:340px;line-height:1.65;font-size:14px}
+.foot nav{display:flex;flex-direction:column;gap:10px}
+.foot nav a{text-decoration:none;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;padding:6px 0}
+.foot nav a:hover{color:var(--lime-bright)}
+
+.reveal{opacity:1}
+@supports (animation-timeline: view()){
+  .reveal{animation:rise both;animation-timeline:view();animation-range:entry 0% entry 45%}
+  @keyframes rise{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+}
+
+@media (max-width:1020px){
+  .hero-grid{grid-template-columns:1fr;padding-top:44px}
+  .stage{min-height:440px}
+  .lab-grid,.quote-grid{grid-template-columns:1fr}
+  .panels{height:460px}
+}
+@media (max-width:720px){
+  :root{--rail:0px}
+  .rail{inset:0 0 auto 0;width:auto;height:60px;flex-direction:row;padding:0 10px;border-right:0;border-bottom:1px solid #263126}
+  .rail nav{flex-direction:row;margin:0 0 0 auto;gap:2px}
+  .rail nav a{writing-mode:horizontal-tb;transform:none;padding:10px 6px;letter-spacing:.1em;font-size:10px}
+  .rail nav a:nth-child(3){display:none}
+  .rail .clock,.rail .dot{display:none}
+  .rail .mark{width:36px;height:36px;font-size:18px}
+  main{margin-left:0;padding-top:60px}
+  .hero-grid,section,.lab,footer{padding-left:20px;padding-right:20px}
+  section{padding-top:64px}
+  .lab{padding-top:64px;padding-bottom:64px}
+  .panels{flex-direction:column;height:auto}
+  .panel{flex:none;height:120px}
+  .panel.active{height:380px}
+  .panel .p-body{transition:.5s}
+  .step{grid-template-columns:64px 1fr}
+  .step p{grid-column:2}
+  .step .no{font-size:36px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stats div{border-bottom:1px solid var(--line)}
+  .two{grid-template-columns:1fr}
+  .hero-meta{flex-wrap:wrap}
+  .hud.br{display:none}
+  .stage{min-height:400px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<aside class="rail" aria-label="Primary">
+  <a class="mark" href="#top" aria-label="Axiom Robotics home">A</a>
+  <nav>
+    <a href="#systems">Systems</a>
+    <a href="#lab">Lab</a>
+    <a href="#process">Process</a>
+    <a href="#quote">Quote</a>
+  </nav>
+  <div class="clock" id="clock">--:--:--</div>
+  <div class="dot" aria-hidden="true"></div>
+</aside>
+
+<main id="top">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Axiom Robotics · Est. 2016</div>
+        <h1>Robots<span class="outline">that work</span><span class="lime">the floor.</span></h1>
+        <p class="lede">We design, build and deploy industrial arms, warehouse fleets, surgical assistants and humanoids — engineered in-house, installed on your floor, and supported around the clock.</p>
+        <div class="cta-row">
+          <a class="btn solid" href="#lab">Configure a robot →</a>
+          <a class="btn ghost" href="#systems">See the systems</a>
+        </div>
+        <div class="hero-meta">
+          <div><b data-count="480">0</b><span>Units deployed</span></div>
+          <div><b data-count="27">0</b><span>Countries</span></div>
+          <div><b><span data-count="99">0</span>.2%</b><span>Fleet uptime</span></div>
+        </div>
+      </div>
+
+      <div class="stage" id="stage" aria-label="Interactive robot arm — move your pointer and the arm follows">
+        <span class="corner c-tl"></span><span class="corner c-tr"></span><span class="corner c-bl"></span><span class="corner c-br"></span>
+        <div class="scan"></div>
+        <svg id="armSvg" viewBox="40 30 520 510" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <circle cx="300" cy="470" r="215" fill="none" stroke="#33422f" stroke-dasharray="4 8"/>
+          <circle cx="300" cy="470" r="140" fill="none" stroke="#263126"/>
+          <line id="link1" x1="300" y1="470" x2="300" y2="300" stroke="#e8efe0" stroke-width="34" stroke-linecap="round"/>
+          <line id="link1in" x1="300" y1="470" x2="300" y2="300" stroke="#c8f542" stroke-width="7" stroke-linecap="round"/>
+          <line id="link2" x1="300" y1="300" x2="420" y2="200" stroke="#cfd9c6" stroke-width="24" stroke-linecap="round"/>
+          <line id="link2in" x1="300" y1="300" x2="420" y2="200" stroke="#0b100c" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10"/>
+          <g id="gripper" stroke="#c8f542" stroke-width="6" stroke-linecap="round">
+            <line id="clawA" x1="420" y1="200" x2="448" y2="176"/>
+            <line id="clawB" x1="420" y1="200" x2="452" y2="208"/>
+          </g>
+          <circle id="jointBase" cx="300" cy="470" r="30" fill="#141e15" stroke="#c8f542" stroke-width="4"/>
+          <circle id="jointElbow" cx="300" cy="300" r="22" fill="#141e15" stroke="#c8f542" stroke-width="4"/>
+          <circle id="jointWrist" cx="420" cy="200" r="14" fill="#c8f542"/>
+          <rect x="238" y="492" width="124" height="26" fill="#1c2a1c" stroke="#33422f"/>
+          <rect x="262" y="518" width="76" height="14" fill="#141e15" stroke="#33422f"/>
+          <circle id="targetDot" cx="420" cy="200" r="5" fill="none" stroke="#c8f542" stroke-width="2"/>
+        </svg>
+        <div class="hud tl">AX-6 · SIX-AXIS ARM<br>JOINT θ1 <b id="hudT1">0.0°</b> · θ2 <b id="hudT2">0.0°</b><br>STATUS <b>TRACKING</b></div>
+        <div class="hud br">PAYLOAD <b>25 KG</b><br>REACH <b>1,850 MM</b><br>REPEAT <b>±0.03 MM</b></div>
+        <div class="stage-hint">↗ Move pointer — arm follows</div>
+      </div>
+    </div>
+    <div style="height:44px"></div>
+  </header>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="tickerTrack">
+      <span>Industrial Arms</span><span>Warehouse Fleets</span><span>Surgical Assist</span><span>Humanoids</span><span>Vision Systems</span><span>24/7 Support</span>
+    </div>
+  </div>
+
+  <!-- SYSTEMS -->
+  <section id="systems">
+    <div class="sec-head reveal">
+      <div>
+        <div class="kicker">01 / The Fleet</div>
+        <h2>Four systems.<br><em>One platform.</em></h2>
+      </div>
+      <p>Every Axiom robot runs the same AxiomOS core — one fleet dashboard, one spare-parts chain, one training program for your team. Tap a panel to open it.</p>
+    </div>
+
+    <div class="panels reveal" id="panels">
+      <button class="panel active" type="button" aria-expanded="true">
+        <img src="assets/img1.jpg" alt="Orange six-axis industrial robot arm on a factory floor">
+        <span class="p-num">AX-6</span>
+        <span class="p-label">
+          <span class="p-code">INDUSTRIAL</span>
+          <h3>Forge Arm</h3>
+          <span class="p-body">
+            <p>Welding, palletising, machine tending and assembly. The AX-6 shrugs off dust, sparks and three-shift weeks.</p>
+            <span class="spec-row"><span><b>25 kg</b>Payload</span><span><b>1.85 m</b>Reach</span><span><b>±0.03 mm</b>Repeatability</span></span>
+          </span>
+        </span>
+      </button>
+      <button class="panel" type="button" aria-expanded="false">
+        <img src="assets/img2.jpg" alt="Autonomous mobile robot carrying boxes through a warehouse aisle">
+        <span class="p-num">AX-M</span>
+        <span class="p-label">
+          <span class="p-code">LOGISTICS</span>
+          <h3>Mule Fleet</h3>
+          <span class="p-body">
+            <p>Autonomous mobile robots that map your warehouse overnight and move pallets without a single floor magnet or guide wire.</p>
+            <span class="spec-row"><span><b>1,500 kg</b>Payload</span><span><b>2.0 m/s</b>Top speed</span><span><b>14 h</b>Battery</span></span>
+          </span>
+        </span>
+      </button>
+      <button class="panel" type="button" aria-expanded="false">
+        <img src="assets/img3.jpg" alt="Robotic surgical system with articulated arms in an operating room">
+        <span class="p-num">AX-S</span>
+        <span class="p-label">
+          <span class="p-code">MEDICAL</span>
+          <h3>Surgeon Assist</h3>
+          <span class="p-body">
+            <p>Tremor-free instrument arms and 3D vision that give surgical teams steadier hands and shorter recovery times for patients.</p>
+            <span class="spec-row"><span><b>7</b>Axes / arm</span><span><b>10×</b>3D vision</span><span><b>&lt;1 mm</b>Incisions</span></span>
+          </span>
+        </span>
+      </button>
+      <button class="panel" type="button" aria-expanded="false">
+        <img src="assets/img4.jpg" alt="Humanoid robot handling samples at a laboratory bench">
+        <span class="p-num">AX-H</span>
+        <span class="p-label">
+          <span class="p-code">RESEARCH</span>
+          <h3>Humanoid Lab</h3>
+          <span class="p-body">
+            <p>A bipedal research platform for labs and universities — open SDK, swappable hands, and a safety-rated torque skin.</p>
+            <span class="spec-row"><span><b>1.72 m</b>Height</span><span><b>43</b>Degrees of freedom</span><span><b>Open</b>SDK</span></span>
+          </span>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <!-- CONFIGURATOR -->
+  <section class="lab" id="lab">
+    <div class="lab-inner">
+      <div class="sec-head reveal">
+        <div>
+          <div class="kicker">02 / The Lab</div>
+          <h2 style="color:var(--paper)">Build your<br><em>workhorse.</em></h2>
+        </div>
+        <p>Pick a system, dial in payload and pace, and watch throughput and budget update live. This is the same estimator our engineers use on a first call.</p>
+      </div>
+
+      <div class="lab-grid">
+        <div class="reveal">
+          <div class="type-grid" id="typeGrid" role="group" aria-label="Robot type">
+            <button class="type-btn sel" type="button" data-type="arm"><b>Forge Arm</b><span>AX-6 · Industrial</span></button>
+            <button class="type-btn" type="button" data-type="mule"><b>Mule Fleet</b><span>AX-M · Logistics</span></button>
+            <button class="type-btn" type="button" data-type="surgical"><b>Surgeon Assist</b><span>AX-S · Medical</span></button>
+            <button class="type-btn" type="button" data-type="humanoid"><b>Humanoid Lab</b><span>AX-H · Research</span></button>
+          </div>
+
+          <div class="slider-row">
+            <label for="payload">Payload <output id="payloadOut">15 kg</output></label>
+            <input type="range" id="payload" min="1" max="100" value="15">
+          </div>
+          <div class="slider-row">
+            <label for="speed">Cycle pace <output id="speedOut">60%</output></label>
+            <input type="range" id="speed" min="10" max="100" value="60">
+          </div>
+          <div class="slider-row">
+            <label for="shifts">Shifts per day <output id="shiftsOut">2 shifts</output></label>
+            <input type="range" id="shifts" min="1" max="3" step="1" value="2">
+          </div>
+          <div class="slider-row">
+            <label for="units">Units <output id="unitsOut">4 robots</output></label>
+            <input type="range" id="units" min="1" max="40" value="4">
+          </div>
+        </div>
+
+        <div class="readout reveal" aria-live="polite">
+          <div class="big-num" id="outThroughput">—</div>
+          <div class="sub" id="outThroughputLabel">Units handled per day</div>
+          <div class="gauge">
+            <label><span>Throughput</span><span id="gThroughVal"></span></label>
+            <div class="bar"><div class="fill" id="gThrough"></div></div>
+          </div>
+          <div class="gauge">
+            <label><span>Energy efficiency</span><span id="gEnergyVal"></span></label>
+            <div class="bar"><div class="fill" id="gEnergy"></div></div>
+          </div>
+          <div class="gauge">
+            <label><span>Payback speed</span><span id="gPayVal"></span></label>
+            <div class="bar"><div class="fill" id="gPay"></div></div>
+          </div>
+          <div class="readout-grid">
+            <div><b id="outBudget">—</b><span>Est. project budget</span></div>
+            <div><b id="outPayback">—</b><span>Payback period</span></div>
+            <div><b id="outDeploy">—</b><span>Time to deploy</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process">
+    <div class="sec-head reveal">
+      <div>
+        <div class="kicker">03 / Deployment</div>
+        <h2>Floor-ready<br><em>in weeks.</em></h2>
+      </div>
+      <p>No rip-and-replace. We simulate your line first, prove it on one cell, then scale the fleet while production keeps running.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step reveal"><div class="no">01</div><div><span class="tag">Week 1–2</span><h3>Site audit &amp; twin</h3></div><p>We scan your floor, time every manual task, and build a digital twin that shows exactly where a robot pays for itself — before you spend a rupee on hardware.</p></div>
+      <div class="step reveal"><div class="no">02</div><div><span class="tag">Week 3–5</span><h3>Pilot cell</h3></div><p>One robot, one real task, your real parts. We tune grippers, vision and safety fencing until the cell beats the manual baseline on speed and scrap.</p></div>
+      <div class="step reveal"><div class="no">03</div><div><span class="tag">Week 6–9</span><h3>Fleet rollout</h3></div><p>The proven cell is cloned across the line. AxiomOS schedules the fleet, reroutes around blockages, and flags a wearing joint before it ever stops.</p></div>
+      <div class="step reveal"><div class="no">04</div><div><span class="tag">Ongoing</span><h3>Train &amp; support</h3></div><p>Your operators certify on the same simulator we use internally. Remote diagnostics watch every unit 24/7, with engineers on-site within 48 hours.</p></div>
+    </div>
+
+    <div class="stats reveal">
+      <div><b><span data-count="480">0</span><i>+</i></b><span>Robots in production</span></div>
+      <div><b><span data-count="38">0</span><i>%</i></b><span>Avg. labour cost saved</span></div>
+      <div><b><span data-count="11">0</span><i> mo</i></b><span>Median payback</span></div>
+      <div><b>24<i>/7</i></b><span>Remote fleet support</span></div>
+    </div>
+  </section>
+
+  <!-- QUOTE -->
+  <section id="quote">
+    <div class="sec-head reveal">
+      <div>
+        <div class="kicker">04 / Start</div>
+        <h2>Spec your<br><em>first robot.</em></h2>
+      </div>
+      <p>Fill this in and we generate a clean spec sheet you can copy, download or send straight to our engineering desk.</p>
+    </div>
+
+    <div class="quote-grid">
+      <form id="quoteForm" class="reveal" novalidate>
+        <div class="two">
+          <div class="field"><label for="qName">Your name</label><input id="qName" type="text" placeholder="e.g. Ahmed Raza" autocomplete="name"></div>
+          <div class="field"><label for="qCompany">Company</label><input id="qCompany" type="text" placeholder="e.g. Raza Auto Parts" autocomplete="organization"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="qSector">Sector</label>
+            <select id="qSector">
+              <option>Manufacturing</option><option>Warehousing &amp; logistics</option>
+              <option>Hospital / medical</option><option>University / research</option>
+              <option>Agriculture</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field"><label for="qSystem">System</label>
+            <select id="qSystem">
+              <option>Forge Arm AX-6</option><option>Mule Fleet AX-M</option>
+              <option>Surgeon Assist AX-S</option><option>Humanoid Lab AX-H</option>
+              <option>Not sure — advise me</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label for="qTask">What should the robot do?</label>
+          <textarea id="qTask" rows="4" placeholder="e.g. Palletise 20 kg cartons at the end of line 3, two shifts a day…"></textarea>
+        </div>
+        <div class="quote-actions">
+          <button class="btn lime" type="submit">Generate spec sheet</button>
+          <button class="btn dark" type="button" id="copyBtn">Copy</button>
+          <button class="btn dark" type="button" id="dlBtn">Download .txt</button>
+          <a class="btn dark" id="mailBtn" href="mailto:hello@axiomrobotics.example">Email it</a>
+        </div>
+        <div class="toast" id="toast" role="status"></div>
+      </form>
+
+      <div class="spec-sheet reveal" id="specSheet">AXIOM ROBOTICS — SPEC SHEET
+────────────────────────────
+Fill the form and press
+“Generate spec sheet”.
+Your configuration from
+The Lab is attached
+automatically.</div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <div>
+        <div class="brand">Axiom<i>.</i> Robotics</div>
+        <p>Industrial arms, warehouse fleets, surgical assistants and humanoids — designed, deployed and supported by one team.</p>
+        <p class="mono" style="font-size:12px;letter-spacing:.14em">HELLO@AXIOMROBOTICS.EXAMPLE<br>+92 300 000 0000</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="#systems">Systems</a>
+        <a href="#lab">The Lab</a>
+        <a href="#process">Deployment</a>
+        <a href="#quote">Get a quote</a>
+      </nav>
+      <nav aria-label="Company">
+        <a href="#top">Back to top ↑</a>
+        <a href="#systems">Forge Arm AX-6</a>
+        <a href="#systems">Mule Fleet AX-M</a>
+        <a href="#systems">Humanoid Lab AX-H</a>
+      </nav>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* clock */
+  var clock = document.getElementById("clock");
+  function tickClock(){
+    var d = new Date();
+    clock.textContent = d.toLocaleTimeString("en-GB") + " · LIVE";
+  }
+  tickClock(); setInterval(tickClock, 1000);
+
+  /* ticker duplicate for seamless loop */
+  var track = document.getElementById("tickerTrack");
+  track.innerHTML += track.innerHTML;
+
+  /* ---------- robot arm IK ---------- */
+  var stage = document.getElementById("stage"), svg = document.getElementById("armSvg");
+  var L1 = 185, L2 = 165, BX = 300, BY = 470;
+  var target = {x:430, y:210}, current = {x:430, y:210}, pointerActive = false, t0 = performance.now();
+  var els = {};
+  ["link1","link1in","link2","link2in","clawA","clawB","jointElbow","jointWrist","targetDot"].forEach(function(id){
+    els[id] = document.getElementById(id);
+  });
+  var hudT1 = document.getElementById("hudT1"), hudT2 = document.getElementById("hudT2");
+
+  function setLine(el,x1,y1,x2,y2){ el.setAttribute("x1",x1); el.setAttribute("y1",y1); el.setAttribute("x2",x2); el.setAttribute("y2",y2); }
+
+  function drawArm(px,py){
+    var dx = px-BX, dy = py-BY;
+    var dist = Math.min(Math.hypot(dx,dy), L1+L2-4);
+    var ang = Math.atan2(dy,dx);
+    var cosElbow = (dist*dist - L1*L1 - L2*L2)/(2*L1*L2);
+    cosElbow = Math.max(-1, Math.min(1, cosElbow));
+    var elbow = Math.acos(cosElbow);
+    var shoulder = ang - Math.atan2(L2*Math.sin(elbow), L1 + L2*Math.cos(elbow));
+    var ex = BX + L1*Math.cos(shoulder), ey = BY + L1*Math.sin(shoulder);
+    var wx = ex + L2*Math.cos(shoulder+elbow), wy = ey + L2*Math.sin(shoulder+elbow);
+    var wristAng = shoulder + elbow;
+    setLine(els.link1,BX,BY,ex,ey); setLine(els.link1in,BX,BY,ex,ey);
+    setLine(els.link2,ex,ey,wx,wy); setLine(els.link2in,ex,ey,wx,wy);
+    var spread = 0.55 + 0.25*Math.sin(performance.now()/420);
+    setLine(els.clawA,wx,wy,wx+38*Math.cos(wristAng-spread),wy+38*Math.sin(wristAng-spread));
+    setLine(els.clawB,wx,wy,wx+38*Math.cos(wristAng+spread),wy+38*Math.sin(wristAng+spread));
+    els.jointElbow.setAttribute("cx",ex); els.jointElbow.setAttribute("cy",ey);
+    els.jointWrist.setAttribute("cx",wx); els.jointWrist.setAttribute("cy",wy);
+    els.targetDot.setAttribute("cx",px); els.targetDot.setAttribute("cy",py);
+    hudT1.textContent = (-shoulder*180/Math.PI).toFixed(1)+"°";
+    hudT2.textContent = (elbow*180/Math.PI).toFixed(1)+"°";
+  }
+
+  function toSvg(clientX, clientY){
+    var r = svg.getBoundingClientRect();
+    var scale = Math.min(r.width/520, r.height/510);
+    var ox = (r.width - 520*scale)/2, oy = (r.height - 510*scale)/2;
+    return { x:40+(clientX-r.left-ox)/scale, y:30+(clientY-r.top-oy)/scale };
+  }
+  stage.addEventListener("pointermove", function(e){
+    var p = toSvg(e.clientX, e.clientY);
+    p.y = Math.min(p.y, BY-40);
+    target = p; pointerActive = true;
+  });
+  stage.addEventListener("pointerleave", function(){ pointerActive = false; });
+
+  function armLoop(now){
+    if(!pointerActive && !reduced){
+      var t = (now-t0)/1000;
+      target = { x: 300 + 190*Math.cos(t*0.55), y: 250 + 105*Math.sin(t*0.9) };
+    }
+    current.x += (target.x-current.x)*0.085;
+    current.y += (target.y-current.y)*0.085;
+    drawArm(current.x, current.y);
+    requestAnimationFrame(armLoop);
+  }
+  drawArm(current.x, current.y);
+  if(!reduced) requestAnimationFrame(armLoop);
+
+  /* ---------- expanding panels ---------- */
+  var panels = Array.prototype.slice.call(document.querySelectorAll(".panel"));
+  panels.forEach(function(p){
+    function open(){
+      panels.forEach(function(q){ q.classList.remove("active"); q.setAttribute("aria-expanded","false"); });
+      p.classList.add("active"); p.setAttribute("aria-expanded","true");
+    }
+    p.addEventListener("click", open);
+    p.addEventListener("mouseenter", function(){ if(window.innerWidth>720) open(); });
+  });
+
+  /* ---------- configurator ---------- */
+  var TYPES = {
+    arm:      {name:"Forge Arm AX-6",      unit:42000, rate:9.5,  payloadCap:25,  deploy:6,  label:"Parts handled / day"},
+    mule:     {name:"Mule Fleet AX-M",     unit:28000, rate:14,   payloadCap:100, deploy:4,  label:"Pallets moved / day"},
+    surgical: {name:"Surgeon Assist AX-S", unit:185000,rate:0.55, payloadCap:10,  deploy:12, label:"Procedures assisted / day"},
+    humanoid: {name:"Humanoid Lab AX-H",   unit:96000, rate:2.2,  payloadCap:20,  deploy:8,  label:"Lab tasks / day"}
+  };
+  var state = {type:"arm"};
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt$ = function(n){ return "$" + Math.round(n).toLocaleString("en-US"); };
+
+  function calc(){
+    var cfg = TYPES[state.type];
+    var payload = +$("payload").value, speed = +$("speed").value,
+        shifts = +$("shifts").value, units = +$("units").value;
+    $("payloadOut").textContent = payload + " kg";
+    $("speedOut").textContent = speed + "%";
+    $("shiftsOut").textContent = shifts + (shifts===1?" shift":" shifts");
+    $("unitsOut").textContent = units + (units===1?" robot":" robots");
+
+    var loadFactor = Math.max(0.35, 1 - Math.max(0, payload-cfg.payloadCap)/160);
+    var perDay = cfg.rate * (speed/100) * 8 * shifts * units * loadFactor * 6;
+    var budget = cfg.unit*units*(1 + payload/220) + 18000;
+    var labourSavedYr = units*shifts*26000*(0.7+speed/220);
+    var paybackMo = Math.max(3, budget/Math.max(labourSavedYr,1)*12);
+    var energy = Math.max(18, Math.min(97, 92 - speed*0.45 - payload*0.18 + shifts*4));
+
+    $("outThroughput").textContent = Math.round(perDay).toLocaleString("en-US");
+    $("outThroughputLabel").textContent = cfg.label + " · " + cfg.name;
+    $("outBudget").textContent = fmt$(budget);
+    $("outPayback").textContent = paybackMo.toFixed(0) + " mo";
+    $("outDeploy").textContent = (cfg.deploy + Math.ceil(units/12)) + " wks";
+
+    var tPct = Math.min(100, perDay/ (cfg.rate*8*3*40*6) *100 + 8);
+    $("gThrough").style.width = tPct+"%"; $("gThroughVal").textContent = Math.round(tPct)+"%";
+    $("gEnergy").style.width = energy+"%"; $("gEnergyVal").textContent = Math.round(energy)+"%";
+    var pPct = Math.max(8, Math.min(100, 100 - paybackMo*2.4));
+    $("gPay").style.width = pPct+"%"; $("gPayVal").textContent = Math.round(pPct)+"%";
+
+    state.summary = cfg.name+" · "+units+" unit(s) · "+payload+" kg payload · "+speed+"% pace · "+shifts+" shift(s)/day\n"
+      +"Throughput ≈ "+Math.round(perDay).toLocaleString("en-US")+" "+cfg.label.toLowerCase()
+      +" · Budget ≈ "+fmt$(budget)+" · Payback ≈ "+paybackMo.toFixed(0)+" months";
+  }
+  ["payload","speed","shifts","units"].forEach(function(id){
+    $(id).addEventListener("input", calc);
+  });
+  document.querySelectorAll(".type-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll(".type-btn").forEach(function(b){ b.classList.remove("sel"); });
+      btn.classList.add("sel");
+      state.type = btn.getAttribute("data-type");
+      var sel = $("qSystem");
+      for(var i=0;i<sel.options.length;i++){
+        if(sel.options[i].text.indexOf(TYPES[state.type].name.split(" ").slice(0,2).join(" "))===0) sel.selectedIndex=i;
+      }
+      calc();
+    });
+  });
+  calc();
+
+  /* ---------- counters + reveal ---------- */
+  function animateCount(el){
+    if(el.dataset.done) return; el.dataset.done = "1";
+    var end = +el.getAttribute("data-count"), start = performance.now(), dur = 1400;
+    function step(now){
+      var p = Math.min(1,(now-start)/dur);
+      el.textContent = Math.round(end*(1-Math.pow(1-p,3)));
+      if(p<1) requestAnimationFrame(step);
+    }
+    if(reduced){ el.textContent = end; } else requestAnimationFrame(step);
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      en.target.classList.add("in");
+      en.target.querySelectorAll("[data-count]").forEach(animateCount);
+      if(en.target.hasAttribute("data-count")) animateCount(en.target);
+      io.unobserve(en.target);
+    });
+  },{threshold:0.18});
+  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+  document.querySelectorAll(".hero-meta [data-count]").forEach(animateCount);
+  setTimeout(function(){ document.querySelectorAll("[data-count]").forEach(animateCount); }, 3500);
+
+  /* ---------- quote / spec sheet ---------- */
+  var sheetText = "";
+  function buildSheet(){
+    var name = $("qName").value.trim() || "—";
+    var company = $("qCompany").value.trim() || "—";
+    var sector = $("qSector").value, system = $("qSystem").value;
+    var task = $("qTask").value.trim() || "—";
+    sheetText =
+      "AXIOM ROBOTICS — SPEC SHEET\n"+
+      "────────────────────────────\n"+
+      "Name     : "+name+"\n"+
+      "Company  : "+company+"\n"+
+      "Sector   : "+sector+"\n"+
+      "System   : "+system+"\n"+
+      "Task     : "+task+"\n"+
+      "────────────────────────────\n"+
+      "LAB CONFIGURATION\n"+state.summary+"\n"+
+      "────────────────────────────\n"+
+      "Next step: free site audit\n+ digital twin (1–2 weeks).";
+    $("specSheet").textContent = sheetText;
+    $("mailBtn").href = "mailto:hello@axiomrobotics.example?subject="+
+      encodeURIComponent("Robot quote — "+system+" ("+company+")")+
+      "&body="+encodeURIComponent(sheetText);
+    return sheetText;
+  }
+  $("quoteForm").addEventListener("submit", function(e){
+    e.preventDefault(); buildSheet();
+    $("toast").textContent = "✓ Spec sheet generated — copy, download or email it.";
+  });
+  $("copyBtn").addEventListener("click", function(){
+    var txt = sheetText || buildSheet();
+    function done(){ $("toast").textContent = "✓ Copied to clipboard."; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt); done(); });
+    } else { fallbackCopy(txt); done(); }
+  });
+  function fallbackCopy(txt){
+    var ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  $("dlBtn").addEventListener("click", function(){
+    var txt = sheetText || buildSheet();
+    var blob = new Blob([txt], {type:"text/plain"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "axiom-robotics-spec.txt";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    $("toast").textContent = "✓ Spec sheet downloaded.";
+  });
+})();
+</script>
+</body>
+</html>
